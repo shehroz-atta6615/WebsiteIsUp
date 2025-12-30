@@ -1,9 +1,3 @@
-/* ProjectPage.css */
-/* =========================
-   SiteRelic Project Page
-   LIGHT PREMIUM GLASS THEME
-   ========================= */
-
 :root{
   --srp-bg: #f5f7ff;
   --srp-card: rgba(255,255,255,.74);
@@ -55,13 +49,8 @@
   z-index:2;
 }
 
-/* ---------- Background layers ---------- */
-.srp-bg{
-  position:absolute;
-  inset:0;
-  pointer-events:none;
-  z-index:1;
-}
+/* Background layers */
+.srp-bg{ position:absolute; inset:0; pointer-events:none; z-index:1; }
 
 .srp-bg__grid{
   position:absolute;
@@ -125,7 +114,7 @@
   mix-blend-mode:multiply;
 }
 
-/* ---------- Header ---------- */
+/* Header */
 .srp-header{
   display:flex;
   align-items:flex-end;
@@ -134,11 +123,7 @@
   padding: 0 2px 8px;
 }
 
-.srp-brand{
-  display:flex;
-  align-items:center;
-  gap:12px;
-}
+.srp-brand{ display:flex; align-items:center; gap:12px; }
 
 .srp-logo{
   width:44px;
@@ -171,8 +156,6 @@
 
 @keyframes srpSpin{ to{ transform:rotate(360deg); } }
 
-.srp-brand__text{ line-height:1.1; }
-
 .srp-kicker{
   font-size:12px;
   letter-spacing:0.18em;
@@ -193,12 +176,8 @@
   justify-content:flex-end;
 }
 
-/* ---------- Layout ---------- */
-.srp-stack{
-  display:grid;
-  gap:14px;
-  padding: 8px 0 18px;
-}
+/* Layout */
+.srp-stack{ display:grid; gap:14px; padding: 8px 0 18px; }
 
 .srp-card{
   border-radius: var(--srp-radius-lg);
@@ -222,40 +201,18 @@
   pointer-events:none;
 }
 
-.srp-card--lift{ transform: translateZ(0); }
-
 .srp-animate-in{ animation: srpIn 650ms var(--srp-ease) both; }
 @keyframes srpIn{
   from{ opacity:0; transform: translateY(10px) scale(0.995); }
   to{ opacity:1; transform: translateY(0) scale(1); }
 }
 
-/* ---------- Typography ---------- */
-.srp-h2{
-  margin:0;
-  font-size:20px;
-  font-weight:900;
-}
+.srp-h2{ margin:0; font-size:20px; font-weight:900; }
+.srp-h3{ font-size:18px; font-weight:900; letter-spacing:-0.01em; }
+.srp-p{ margin: 8px 0 0; color: var(--srp-dim); line-height:1.55; }
 
-.srp-h3{
-  font-size:18px;
-  font-weight:900;
-  letter-spacing:-0.01em;
-}
-
-.srp-p{
-  margin: 8px 0 0;
-  color: var(--srp-dim);
-  line-height:1.55;
-}
-
-/* ---------- Links ---------- */
-.srp-link{
-  color: rgba(63,108,255,0.92);
-  text-decoration:none;
-  font-weight:900;
-}
-
+/* Links */
+.srp-link{ color: rgba(63,108,255,0.92); text-decoration:none; font-weight:900; }
 .srp-link:hover{ text-decoration: underline; }
 
 .srp-link--pill{
@@ -269,7 +226,7 @@
 
 .srp-link--pill:hover{ text-decoration:none; transform: translateY(-1px); }
 
-/* ---------- Summary block ---------- */
+/* Summary */
 .srp-summary{
   display:flex;
   justify-content:space-between;
@@ -293,49 +250,65 @@
   min-width: 110px;
 }
 
-/* ✅ HTTP pill in summary */
-.srp-httpPill{
-  display:inline-flex;
-  align-items:center;
-  gap:10px;
-  padding: 10px 12px;
-  border-radius: 16px;
+/* ✅ Top HTTP status block */
+.srp-topStatus{
+  margin-top: 14px;
+  padding: 14px;
+  border-radius: 18px;
   border: 1px solid rgba(20,40,80,0.12);
   background: rgba(255,255,255,0.56);
-  box-shadow: 0 10px 26px rgba(12,18,36,0.08);
-  color: rgba(8,18,42,0.88);
+  box-shadow: 0 12px 30px rgba(12,18,36,0.10);
+  position: relative;
+  z-index: 1;
 }
 
-.srp-httpDot{
+.srp-topStatus__row{
+  display:flex;
+  align-items:center;
+  gap:10px;
+  flex-wrap:wrap;
+}
+
+.srp-topStatus__dot{
   width: 10px;
   height: 10px;
   border-radius: 999px;
-  background: rgba(8,18,42,0.28);
-  flex: 0 0 auto;
+  background: rgba(8,18,42,0.25);
+  box-shadow: 0 10px 26px rgba(12,18,36,0.10);
 }
 
-.srp-httpText{
+.srp-topStatus__title{
   font-weight: 950;
   letter-spacing: -0.01em;
 }
 
-.srp-httpSub{
-  font-size: 12px;
-  color: rgba(8,18,42,0.62);
+.srp-topStatus__code{
+  margin-left: auto;
+  font-weight: 950;
+  padding: 6px 10px;
+  border-radius: 999px;
+  border: 1px solid rgba(20,40,80,0.14);
+  background: rgba(255,255,255,0.62);
+}
+
+.srp-topStatus__desc{
+  margin-top: 10px;
+  color: rgba(8,18,42,0.78);
+  line-height: 1.45;
   font-weight: 800;
 }
 
-.srp-httpDot--ok{ background: rgba(18,183,106,0.90); }
-.srp-httpDot--warm{ background: rgba(63,108,255,0.90); }
-.srp-httpDot--danger{ background: rgba(240,68,56,0.90); }
-.srp-httpDot--neutral{ background: rgba(8,18,42,0.35); }
+.srp-topStatus__dot--ok{ background: rgba(18,183,106,0.90); }
+.srp-topStatus__dot--warm{ background: rgba(63,108,255,0.90); }
+.srp-topStatus__dot--danger{ background: rgba(240,68,56,0.90); }
+.srp-topStatus__dot--neutral{ background: rgba(8,18,42,0.35); }
 
-.srp-httpPill--ok{ border-color: rgba(18,183,106,0.22); background: rgba(18,183,106,0.06); }
-.srp-httpPill--warm{ border-color: rgba(63,108,255,0.22); background: rgba(63,108,255,0.06); }
-.srp-httpPill--danger{ border-color: rgba(240,68,56,0.22); background: rgba(240,68,56,0.06); }
-.srp-httpPill--neutral{ border-color: rgba(20,40,80,0.12); background: rgba(255,255,255,0.56); }
+.srp-topStatus--ok{ border-color: rgba(18,183,106,0.20); }
+.srp-topStatus--warm{ border-color: rgba(63,108,255,0.18); }
+.srp-topStatus--danger{ border-color: rgba(240,68,56,0.20); }
+.srp-topStatus--neutral{ border-color: rgba(20,40,80,0.12); }
 
-/* ---------- Rows ---------- */
+/* Rows */
 .srp-row{
   display:flex;
   justify-content:space-between;
@@ -347,7 +320,7 @@
 
 .srp-row--top{ align-items:flex-start; }
 
-/* ---------- Buttons ---------- */
+/* Buttons */
 .srp-btn{
   border:none;
   border-radius:14px;
@@ -409,7 +382,7 @@
   50%{ filter: brightness(1.08); }
 }
 
-/* ---------- Code blocks ---------- */
+/* Code blocks */
 .srp-pre{
   margin-top: 12px;
   padding: 14px;
@@ -428,7 +401,7 @@
   overscroll-behavior: contain;
 }
 
-/* ---------- Pills / toast / alerts ---------- */
+/* Pills / toast / alerts */
 .srp-pill{
   padding:10px 12px;
   border-radius:999px;
@@ -473,7 +446,7 @@
   background: rgba(240,68,56,0.08);
 }
 
-/* ---------- Metrics ---------- */
+/* Metrics */
 .srp-metrics{
   display:grid;
   grid-template-columns: 1fr 1fr;
@@ -481,11 +454,6 @@
   margin-top: 14px;
   position: relative;
   z-index: 1;
-}
-
-/* ✅ 3 cards look better on desktop */
-.srp-metrics--3{
-  grid-template-columns: 1fr 1fr 1fr;
 }
 
 .srp-metricCard{
@@ -500,19 +468,9 @@
 .srp-metricValue{ font-weight: 950; font-size: 18px; margin-top: 6px; }
 .srp-metricHint{ margin-top: 6px; font-size: 12px; color: rgba(8,18,42,0.70); line-height: 1.35; }
 
-/* ---------- Preview blocks ---------- */
-.srp-preview{
-  margin-top: 12px;
-  position: relative;
-  z-index: 1;
-}
-
-.srp-preview__actions{
-  display:flex;
-  gap:10px;
-  flex-wrap:wrap;
-  align-items:center;
-}
+/* Preview blocks */
+.srp-preview{ margin-top: 12px; position: relative; z-index: 1; }
+.srp-preview__actions{ display:flex; gap:10px; flex-wrap:wrap; align-items:center; }
 
 .srp-imgWrap{
   margin-top: 12px;
@@ -539,13 +497,11 @@
   border: 1px solid rgba(20,40,80,0.10);
 }
 
-/* ---------- Helpers ---------- */
+/* Helpers */
 .srp-mt10{ margin-top: 10px; }
 .srp-mt12{ margin-top: 12px; }
 
-/* =========================================================
-   Header pill buttons
-   ========================================================= */
+/* Header pill buttons */
 .srp-pillBtn{
   appearance:none;
   background: rgba(255,255,255,0.58);
@@ -584,9 +540,7 @@
 .srp-pillBtn__dot--ok{ background: rgba(18,183,106,0.85); }
 .srp-pillBtn__dot--danger{ background: rgba(240,68,56,0.85); }
 
-/* =========================================================
-   Jobs Activity layout + scroll
-   ========================================================= */
+/* Jobs Activity */
 .srp-jobsGrid{
   margin-top: 12px;
   display: grid;
@@ -617,10 +571,7 @@
   gap: 10px;
 }
 
-.srp-jobTitle{
-  font-weight: 950;
-  letter-spacing: -0.01em;
-}
+.srp-jobTitle{ font-weight: 950; letter-spacing: -0.01em; }
 
 .srp-jobMeta{
   margin-top: 10px;
@@ -664,9 +615,7 @@
   color: rgba(8,18,42,0.88);
 }
 
-/* =========================================================
-   Meta-scrape waiting mini game
-   ========================================================= */
+/* Waiting mini game (same as before) */
 .srp-waitWrap{
   margin-top: 12px;
   border-radius: 18px;
@@ -685,10 +634,7 @@
   gap: 12px;
 }
 
-.srp-waitTitle{
-  font-weight: 950;
-  letter-spacing: -0.01em;
-}
+.srp-waitTitle{ font-weight: 950; letter-spacing: -0.01em; }
 
 .srp-waitSub{
   margin-top: 6px;
@@ -697,12 +643,7 @@
   font-size: 13px;
 }
 
-.srp-loaderDots{
-  display:flex;
-  align-items:center;
-  gap: 6px;
-  margin-top: 2px;
-}
+.srp-loaderDots{ display:flex; align-items:center; gap: 6px; margin-top: 2px; }
 
 .srp-loaderDots span{
   width: 8px;
@@ -748,16 +689,9 @@
   text-transform: uppercase;
 }
 
-.srp-gameV{
-  font-weight: 950;
-  letter-spacing: -0.01em;
-}
+.srp-gameV{ font-weight: 950; letter-spacing: -0.01em; }
 
-.srp-gameRestart{
-  margin-left: auto;
-  padding: 10px 12px;
-  border-radius: 14px;
-}
+.srp-gameRestart{ margin-left: auto; padding: 10px 12px; border-radius: 14px; }
 
 .srp-gameBar{
   margin-top: 10px;
@@ -807,13 +741,8 @@
   transition: transform 180ms var(--srp-ease);
 }
 
-.srp-gameOrb:hover{
-  filter: brightness(1.03);
-}
-
-.srp-gameOrb:active{
-  transform: translate3d(14px, 14px, 0) scale(0.98);
-}
+.srp-gameOrb:hover{ filter: brightness(1.03); }
+.srp-gameOrb:active{ transform: translate3d(14px, 14px, 0) scale(0.98); }
 
 .srp-gameSpark{
   position:absolute;
@@ -846,12 +775,10 @@
   box-shadow: 0 10px 26px rgba(12,18,36,0.08);
 }
 
-/* ---------- Scrollbar styling (optional, clean) ---------- */
+/* Scrollbar styling */
 .srp-pre--scroll::-webkit-scrollbar,
 .srp-imgWrap--scroll::-webkit-scrollbar,
-.srp-jobBox--scroll::-webkit-scrollbar{
-  width: 10px;
-}
+.srp-jobBox--scroll::-webkit-scrollbar{ width: 10px; }
 
 .srp-pre--scroll::-webkit-scrollbar-thumb,
 .srp-imgWrap--scroll::-webkit-scrollbar-thumb,
@@ -868,10 +795,9 @@
   border-radius: 999px;
 }
 
-/* ---------- Responsive ---------- */
+/* Responsive */
 @media (max-width: 860px){
   .srp-metrics{ grid-template-columns: 1fr; }
-  .srp-metrics--3{ grid-template-columns: 1fr; }
   .srp-jobsGrid{ grid-template-columns: 1fr; }
 }
 
@@ -884,30 +810,21 @@
 
   .srp-card{ padding:16px; }
   .srp-line__k{ min-width: 92px; }
-
   .srp-gameArena{ height: 250px; }
-
-  .srp-httpPill{
-    width: 100%;
-    justify-content: flex-start;
-  }
 }
 
-/* ---------- Motion accessibility ---------- */
+/* Motion accessibility */
 @media (prefers-reduced-motion: reduce){
   .srp-animate-in,
   .srp-bg__grid,
   .srp-bg__orb,
   .srp-logo::before,
   .srp-isLoading,
-  .srp-loaderDots span{
-    animation:none !important;
-  }
+  .srp-loaderDots span{ animation:none !important; }
+
   .srp-btn,
   .srp-link--pill,
   .srp-pillBtn,
   .srp-gameBar span,
-  .srp-gameOrb{
-    transition:none !important;
-  }
+  .srp-gameOrb{ transition:none !important; }
 }

@@ -1,4 +1,3 @@
-// ProjectPage.jsx
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate, useParams, Link } from "react-router-dom";
 import { validateHttpUrl } from "../utils/validateUrl.js";
@@ -85,8 +84,35 @@ function statusTone(status) {
   if (!Number.isFinite(code)) return "neutral";
   if (code >= 200 && code < 300) return "ok";
   if (code >= 300 && code < 400) return "warm";
-  if (code >= 400 && code < 600) return "danger";
-  return "warm";
+  return "danger";
+}
+
+function deriveTopStatusLine(status, fetchedUrl) {
+  const code = Number(status);
+  const finalHost = fetchedUrl ? safeHostname(fetchedUrl) : "";
+  const finalBit = finalHost ? ` Final host: ${finalHost}.` : "";
+
+  if (!Number.isFinite(code)) {
+    return {
+      tone: "neutral",
+      text: "No HTTP status detected yet — run Meta Scrape to confirm your website response.",
+    };
+  }
+
+  if (code >= 200 && code < 300) {
+    return { tone: "ok", text: `Your website is OK — ${statusPretty(code)}.${finalBit}` };
+  }
+  if (code >= 300 && code < 400) {
+    return { tone: "warm", text: `Your website is reachable but redirected — ${statusPretty(code)}.${finalBit}` };
+  }
+  if (code >= 400 && code < 500) {
+    return { tone: "danger", text: `Your website returned ${statusPretty(code)} (client-side issue).${finalBit}` };
+  }
+  if (code >= 500 && code < 600) {
+    return { tone: "danger", text: `Your server returned ${statusPretty(code)} (server-side issue).${finalBit}` };
+  }
+
+  return { tone: "warm", text: `Your website returned ${statusPretty(code)}.${finalBit}` };
 }
 
 const DEFAULT_OPTS = {
@@ -212,9 +238,7 @@ function MiniClickGame({ active }) {
     setTipIdx(0);
     hop();
 
-    hopTimerRef.current = setInterval(() => {
-      hop();
-    }, 650);
+    hopTimerRef.current = setInterval(() => hop(), 650);
 
     tickTimerRef.current = setInterval(() => {
       setTimeLeft((t) => t - 1);
@@ -228,7 +252,6 @@ function MiniClickGame({ active }) {
   useEffect(() => {
     if (active) start();
     else stopAll();
-
     return () => stopAll();
   }, [active, start, stopAll]);
 
@@ -237,7 +260,6 @@ function MiniClickGame({ active }) {
     if (timeLeft > 0) return;
 
     stopAll();
-
     setBest((prev) => {
       const nextBest = Math.max(prev, score);
       try {
@@ -270,9 +292,7 @@ function MiniClickGame({ active }) {
       const x = (e?.clientX ?? rect.left) - rect.left;
       const y = (e?.clientY ?? rect.top) - rect.top;
       setSpark((p) => ({ show: true, x, y, id: p.id + 1 }));
-      setTimeout(() => {
-        setSpark((p) => ({ ...p, show: false }));
-      }, 520);
+      setTimeout(() => setSpark((p) => ({ ...p, show: false })), 520);
     }
 
     hop();
@@ -283,9 +303,7 @@ function MiniClickGame({ active }) {
       <div className="srp-waitHead">
         <div>
           <div className="srp-waitTitle">Running meta scrape</div>
-          <div className="srp-waitSub">
-            Mini game: click the orb before it hops. It resets every run.
-          </div>
+          <div className="srp-waitSub">Mini game: click the orb before it hops. It resets every run.</div>
         </div>
 
         <div className="srp-loaderDots" aria-hidden="true">
@@ -310,12 +328,7 @@ function MiniClickGame({ active }) {
             <span className="srp-gameV">{best}</span>
           </div>
 
-          <button
-            type="button"
-            className="srp-btn srp-btn--ghost srp-gameRestart"
-            onClick={start}
-            disabled={!active}
-          >
+          <button type="button" className="srp-btn srp-btn--ghost srp-gameRestart" onClick={start} disabled={!active}>
             Restart
           </button>
         </div>
@@ -324,12 +337,7 @@ function MiniClickGame({ active }) {
           <span style={{ width: `${progress}%` }} />
         </div>
 
-        <div
-          ref={arenaRef}
-          className="srp-gameArena"
-          role="group"
-          aria-label="Mini game area"
-        >
+        <div ref={arenaRef} className="srp-gameArena" role="group" aria-label="Mini game area">
           <button
             type="button"
             className="srp-gameOrb"
@@ -338,19 +346,12 @@ function MiniClickGame({ active }) {
             aria-label="Click orb"
           />
           {spark.show ? (
-            <div
-              key={spark.id}
-              className="srp-gameSpark"
-              style={{ left: spark.x, top: spark.y }}
-              aria-hidden="true"
-            >
+            <div key={spark.id} className="srp-gameSpark" style={{ left: spark.x, top: spark.y }} aria-hidden="true">
               +1
             </div>
           ) : null}
 
-          <div className="srp-gameHint">
-            {timeLeft > 0 ? tips[tipIdx] : "Time’s up. If it’s still loading, hit Restart."}
-          </div>
+          <div className="srp-gameHint">{timeLeft > 0 ? tips[tipIdx] : "Time’s up. If it’s still loading, hit Restart."}</div>
         </div>
       </div>
     </div>
@@ -389,7 +390,7 @@ export default function ProjectPage() {
   const [pdfStatus, setPdfStatus] = useState("");
   const [pdfUrl, setPdfUrl] = useState("");
 
-  // Options state (synced from saved project)
+  // Options state
   const [opts, setOpts] = useState(DEFAULT_OPTS);
 
   useEffect(() => {
@@ -417,18 +418,16 @@ export default function ProjectPage() {
 
   // Expiry countdown
   const [now, setNow] = useState(Date.now());
-
   useEffect(() => {
     const t = setInterval(() => setNow(Date.now()), 1000);
     return () => clearInterval(t);
   }, []);
 
-  // Server sync (expiresAt)
+  // Server sync
   const [serverExpired, setServerExpired] = useState(false);
 
   useEffect(() => {
     if (!project?.apiKey) return;
-
     let cancelled = false;
 
     async function pingOnce() {
@@ -458,9 +457,7 @@ export default function ProjectPage() {
           setProject(next);
           setServerExpired(false);
         }
-      } catch {
-        // ignore network errors
-      }
+      } catch {}
     }
 
     pingOnce();
@@ -479,61 +476,6 @@ export default function ProjectPage() {
 
   const isExpired = serverExpired || (!!expiresAtMs && remaining <= 0);
   const apiDisabled = isExpired;
-
-  // Change URL states (kept for later, currently commented in UI)
-  const [urlDraft, setUrlDraft] = useState("");
-  const [urlLoading, setUrlLoading] = useState(false);
-  const [urlError, setUrlError] = useState("");
-
-  useEffect(() => {
-    if (project?.websiteUrl) setUrlDraft(project.websiteUrl);
-  }, [project?.websiteUrl]);
-
-  const draftDomain = useMemo(() => safeHostname(urlDraft), [urlDraft]);
-
-  async function generateForNewUrl() {
-    if (!project) return;
-
-    setUrlError("");
-    const v = validateHttpUrl(urlDraft);
-    if (!v.ok) {
-      setUrlError(v.message);
-      return;
-    }
-
-    if (v.normalized === project.websiteUrl) {
-      setUrlError("Same URL already saved.");
-      return;
-    }
-
-    setUrlLoading(true);
-    try {
-      const res = await fetch(`${apiBase}/public/generate`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ url: v.normalized }),
-      });
-
-      if (!res.ok) {
-        const txt = await res.text().catch(() => "");
-        throw new Error(txt || `Request failed (${res.status})`);
-      }
-
-      const data = await res.json();
-
-      const preservedOpts = project?.opts || DEFAULT_OPTS;
-      const next = { ...data, opts: preservedOpts };
-
-      localStorage.setItem(LS_KEY, JSON.stringify(next));
-      setProject(next);
-      setServerExpired(false);
-      navigate(`/p/${data.projectId}`, { replace: true });
-    } catch (e) {
-      setUrlError(e?.message || "Failed to update URL");
-    } finally {
-      setUrlLoading(false);
-    }
-  }
 
   async function regenerateKey() {
     if (!project) return;
@@ -600,7 +542,7 @@ export default function ProjectPage() {
     }
   }
 
-  // ✅ AUTO-RUN meta scrape on page open (once per apiKey)
+  // ✅ AUTO-RUN meta scrape on open (once per apiKey)
   useEffect(() => {
     if (!project || apiDisabled) return;
     const key = project?.apiKey || "";
@@ -645,7 +587,6 @@ export default function ProjectPage() {
       const data = await res.json();
       const jobId = data?.jobId;
       if (!jobId) throw new Error("No jobId returned");
-
       setShotJobId(jobId);
 
       for (let i = 0; i < 30; i++) {
@@ -715,7 +656,6 @@ export default function ProjectPage() {
       const data = await res.json();
       const jobId = data?.jobId;
       if (!jobId) throw new Error("No jobId returned");
-
       setPdfJobId(jobId);
 
       for (let i = 0; i < 30; i++) {
@@ -783,8 +723,9 @@ export default function ProjectPage() {
   const score = testResult?.pageSpeed?.score ?? null;
   const httpStatus = testResult?.status ?? null;
 
-  const httpTone = statusTone(httpStatus);
-  const finalHost = safeHostname(testResult?.fetchedUrl || project.websiteUrl);
+  // ✅ TOP ONLY status line
+  const topStatus = deriveTopStatusLine(httpStatus, testResult?.fetchedUrl);
+  const topTone = statusTone(httpStatus);
 
   return (
     <div className="srp-page">
@@ -822,9 +763,7 @@ export default function ProjectPage() {
               aria-label="Request Screenshot"
             >
               <span
-                className={`srp-pillBtn__dot ${
-                  shotError ? "srp-pillBtn__dot--danger" : shotUrl ? "srp-pillBtn__dot--ok" : ""
-                }`}
+                className={`srp-pillBtn__dot ${shotError ? "srp-pillBtn__dot--danger" : shotUrl ? "srp-pillBtn__dot--ok" : ""}`}
                 aria-hidden="true"
               />
               {shotLoading ? "Requesting..." : "Request Screenshot"}
@@ -838,9 +777,7 @@ export default function ProjectPage() {
               aria-label="Generate PDF"
             >
               <span
-                className={`srp-pillBtn__dot ${
-                  pdfError ? "srp-pillBtn__dot--danger" : pdfUrl ? "srp-pillBtn__dot--ok" : ""
-                }`}
+                className={`srp-pillBtn__dot ${pdfError ? "srp-pillBtn__dot--danger" : pdfUrl ? "srp-pillBtn__dot--ok" : ""}`}
                 aria-hidden="true"
               />
               {pdfLoading ? "Generating..." : "Generate PDF"}
@@ -869,26 +806,10 @@ export default function ProjectPage() {
                   <code className="srp-code">{allowedDomain}</code>
                 </div>
 
-                {/* ✅ HTTP status ONLY HERE (upper block) */}
-                <div className="srp-line">
-                  <span className="srp-line__k">HTTP status</span>
-                  <span className={`srp-httpPill srp-httpPill--${httpTone}`}>
-                    <span className={`srp-httpDot srp-httpDot--${httpTone}`} aria-hidden="true" />
-                    <span className="srp-httpText">{statusPretty(httpStatus)}</span>
-                    <span className="srp-httpSub">Final: {finalHost || "—"}</span>
-                  </span>
-                </div>
-
                 <div className="srp-line">
                   <span className="srp-line__k">Expires in</span>
                   <code className={`srp-code ${isExpired ? "srp-code--danger" : ""}`}>
-                    {project.expiresAt
-                      ? isExpired
-                        ? "Expired"
-                        : msToTime(remaining)
-                      : isExpired
-                      ? "Expired"
-                      : "—"}
+                    {project.expiresAt ? (isExpired ? "Expired" : msToTime(remaining)) : isExpired ? "Expired" : "—"}
                   </code>
                 </div>
               </div>
@@ -898,6 +819,16 @@ export default function ProjectPage() {
                   {isExpired ? "Expired" : "Ready"}
                 </div>
               </div>
+            </div>
+
+            {/* ✅ HTTP STATUS ONLY HERE (TOP) */}
+            <div className={`srp-topStatus srp-topStatus--${topTone}`}>
+              <div className="srp-topStatus__row">
+                <span className={`srp-topStatus__dot srp-topStatus__dot--${topTone}`} aria-hidden="true" />
+                <div className="srp-topStatus__title">HTTP Status</div>
+                <div className="srp-topStatus__code">{statusPretty(httpStatus)}</div>
+              </div>
+              <div className="srp-topStatus__desc">{topStatus.text}</div>
             </div>
 
             {isExpired ? (
@@ -931,20 +862,17 @@ export default function ProjectPage() {
             </div>
 
             {testError ? <div className="srp-alert srp-alert--danger">{testError}</div> : null}
-
-            {/* While loading, show engaging activity */}
             {testLoading && !testResult ? <MiniClickGame active={testLoading} /> : null}
 
             {testResult ? (
               <>
-                {/* ✅ metrics WITHOUT HTTP status */}
-                {/* <div className="srp-metrics srp-metrics--3">
+                {/* ✅ Metrics WITHOUT HTTP status card */}
+                {/* <div className="srp-metrics">
                   <div className="srp-metricCard">
                     <div className="srp-metricLabel">Page load time</div>
                     <div className="srp-metricValue">{msPretty(loadMs)}</div>
                     <div className="srp-metricHint">
-                      DCL: {msPretty(testResult?.perf?.domContentLoadedMs)} • TTFB:{" "}
-                      {msPretty(testResult?.perf?.ttfbMs)}
+                      DCL: {msPretty(testResult?.perf?.domContentLoadedMs)} • TTFB: {msPretty(testResult?.perf?.ttfbMs)}
                     </div>
                   </div>
 
@@ -958,13 +886,18 @@ export default function ProjectPage() {
                     <div className="srp-metricLabel">PageSpeed score</div>
                     <div className="srp-metricValue">{scorePretty(score)}</div>
                     <div className="srp-metricHint">
-                      LCP: {msPretty(testResult?.pageSpeed?.lcpMs)} • FCP:{" "}
-                      {msPretty(testResult?.pageSpeed?.fcpMs)}
+                      LCP: {msPretty(testResult?.pageSpeed?.lcpMs)} • FCP: {msPretty(testResult?.pageSpeed?.fcpMs)}
                     </div>
+                  </div>
+
+                  <div className="srp-metricCard">
+                    <div className="srp-metricLabel">Final URL host</div>
+                    <div className="srp-metricValue">{safeHostname(testResult?.fetchedUrl || project.websiteUrl)}</div>
+                    <div className="srp-metricHint">Resolved after redirects (if any).</div>
                   </div>
                 </div> */}
 
-                {/* ✅ JSON output with scroll (same) */}
+                {/* JSON output */}
                 <pre className="srp-pre srp-pre--scroll">{JSON.stringify(testResult, null, 2)}</pre>
               </>
             ) : null}
@@ -1013,11 +946,7 @@ export default function ProjectPage() {
                       <a href={shotUrl} target="_blank" rel="noreferrer" className="srp-link">
                         Open Screenshot
                       </a>
-                      <button
-                        type="button"
-                        onClick={() => copy(shotUrl, "Screenshot URL copied")}
-                        className="srp-btn srp-btn--ghost"
-                      >
+                      <button type="button" onClick={() => copy(shotUrl, "Screenshot URL copied")} className="srp-btn srp-btn--ghost">
                         Copy link
                       </button>
                     </div>
@@ -1065,11 +994,7 @@ export default function ProjectPage() {
                     <a href={pdfUrl} target="_blank" rel="noreferrer" className="srp-link">
                       Open PDF
                     </a>
-                    <button
-                      type="button"
-                      onClick={() => copy(pdfUrl, "PDF URL copied")}
-                      className="srp-btn srp-btn--ghost"
-                    >
+                    <button type="button" onClick={() => copy(pdfUrl, "PDF URL copied")} className="srp-btn srp-btn--ghost">
                       Copy link
                     </button>
                   </div>

@@ -245,7 +245,7 @@ function normalizeAndValidateUrl(input) {
 //   }
 // });
 
-// this is permananet
+// this is permanent
 
 // router.post("/meta-scrape", enforceAllowedUrl, async (req, res) => {
 //   const url = String(req.body?.url || "").trim();
@@ -314,7 +314,6 @@ function normalizeAndValidateUrl(input) {
 //     }
 //   }
 // });
-
 
 router.post("/meta-scrape", enforceAllowedUrl, async (req, res) => {
   const inputUrl = String(req.body?.url || req.guestProject?.websiteUrl || "").trim();
@@ -387,8 +386,6 @@ router.post("/meta-scrape", enforceAllowedUrl, async (req, res) => {
     clearTimeout(timeout);
   }
 });
-
-
 
 
 // router.post("/meta-scrape", enforceAllowedUrl, async (req, res) => {
