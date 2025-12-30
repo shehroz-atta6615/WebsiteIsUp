@@ -1,11 +1,11 @@
 import express from "express";
-import { chromium } from "playwright";
+// import { chromium } from "playwright";
 import * as cheerio from "cheerio";
 import Job from "../models/Job.js";
 import { requireGuestKey, enforceAllowedUrl } from "../middlewares/requireGuestKey.js";
-import { detectTechnology } from "../utils/detectTechnology.js";
-import { getPageSpeedScore } from "../utils/pageSpeed.js";
-import { measurePagePerformance } from "../utils/pagePerf.js";
+// import { detectTechnology } from "../utils/detectTechnology.js";
+// import { getPageSpeedScore } from "../utils/pageSpeed.js";
+// import { measurePagePerformance } from "../utils/pagePerf.js";
 
 const router = express.Router();
 
@@ -245,73 +245,150 @@ function normalizeAndValidateUrl(input) {
 //   }
 // });
 
+// this is permananet
+
+// router.post("/meta-scrape", enforceAllowedUrl, async (req, res) => {
+//   const url = String(req.body?.url || "").trim();
+//   if (!url) return res.status(400).json({ ok: false, error: "URL is required" });
+
+//   let browser;
+//   try {
+//     // 1) Accurate load timing (median of 3)
+//     const perf = await measurePagePerformance(url, { runs: 3 });
+
+//     // 2) Use one Playwright run to extract meta + html + headers + status
+//     browser = await chromium.launch({ headless: true });
+//     const page = await browser.newPage({ viewport: { width: 1366, height: 768 } });
+
+//     const response = await page.goto(url, { waitUntil: "load", timeout: 45000 });
+//     const status = response?.status?.() ?? null;
+
+//     const headers = response?.headers?.() || {};
+//     const html = await page.content();
+//     const fetchedUrl = page.url();
+
+//     const meta = await page.evaluate(() => {
+//       const pick = (sel, attr = "content") =>
+//         document.querySelector(sel)?.getAttribute(attr) || "";
+
+//       const favicon =
+//         pick('link[rel="icon"]', "href") ||
+//         pick('link[rel="shortcut icon"]', "href") ||
+//         pick('link[rel="apple-touch-icon"]', "href") ||
+//         "";
+
+//       return {
+//         title: document.title || "",
+//         description: pick('meta[name="description"]'),
+//         canonical: pick('link[rel="canonical"]', "href"),
+//         ogTitle: pick('meta[property="og:title"]'),
+//         ogDescription: pick('meta[property="og:description"]'),
+//         ogImage: pick('meta[property="og:image"]'),
+//         favicon,
+//       };
+//     });
+
+//     // ✅ Fix favicon (relative -> absolute)
+//     const faviconAbs = meta.favicon ? new URL(meta.favicon, fetchedUrl).toString() : "";
+
+//     // 3) Technology detect (your util)
+//     const technology = detectTechnology({ url: fetchedUrl, html, headers });
+
+//     // 4) Accurate/repeatable PageSpeed score (median of 3)
+//     const pageSpeed = await getPageSpeedScore(fetchedUrl, { runs: 3 });
+
+//     return res.json({
+//       ok: true,
+//       fetchedUrl,
+//       status,
+//       meta: { ...meta, favicon: faviconAbs },
+//       perf,
+//       technology,
+//       pageSpeed,
+//     });
+//   } catch (e) {
+//     return res.status(500).json({ ok: false, error: e?.message || "Meta scrape failed" });
+//   } finally {
+//     if (browser) {
+//       try { await browser.close(); } catch {}
+//     }
+//   }
+// });
+
+
 router.post("/meta-scrape", enforceAllowedUrl, async (req, res) => {
-  const url = String(req.body?.url || "").trim();
-  if (!url) return res.status(400).json({ ok: false, error: "URL is required" });
+  const inputUrl = String(req.body?.url || req.guestProject?.websiteUrl || "").trim();
+  if (!inputUrl) return res.status(400).json({ ok: false, error: "URL is required" });
 
-  let browser;
+  const v = normalizeAndValidateUrl(inputUrl);
+  if (!v.ok) return res.status(400).json({ ok: false, error: v.message });
+
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), 12000);
+
   try {
-    // 1) Accurate load timing (median of 3)
-    const perf = await measurePagePerformance(url, { runs: 3 });
-
-    // 2) Use one Playwright run to extract meta + html + headers + status
-    browser = await chromium.launch({ headless: true });
-    const page = await browser.newPage({ viewport: { width: 1366, height: 768 } });
-
-    const response = await page.goto(url, { waitUntil: "load", timeout: 45000 });
-    const status = response?.status?.() ?? null;
-
-    const headers = response?.headers?.() || {};
-    const html = await page.content();
-    const fetchedUrl = page.url();
-
-    const meta = await page.evaluate(() => {
-      const pick = (sel, attr = "content") =>
-        document.querySelector(sel)?.getAttribute(attr) || "";
-
-      const favicon =
-        pick('link[rel="icon"]', "href") ||
-        pick('link[rel="shortcut icon"]', "href") ||
-        pick('link[rel="apple-touch-icon"]', "href") ||
-        "";
-
-      return {
-        title: document.title || "",
-        description: pick('meta[name="description"]'),
-        canonical: pick('link[rel="canonical"]', "href"),
-        ogTitle: pick('meta[property="og:title"]'),
-        ogDescription: pick('meta[property="og:description"]'),
-        ogImage: pick('meta[property="og:image"]'),
-        favicon,
-      };
+    const r = await fetch(v.normalized, {
+      signal: controller.signal,
+      redirect: "follow",
+      headers: {
+        "User-Agent": "SiteRelicMetaScraper/1.0",
+        Accept: "text/html,application/xhtml+xml",
+      },
     });
 
-    // ✅ Fix favicon (relative -> absolute)
-    const faviconAbs = meta.favicon ? new URL(meta.favicon, fetchedUrl).toString() : "";
+    const status = r.status;
+    // Final URL after redirects (Node fetch sets r.url)
+    const fetchedUrl = r.url || v.normalized;
 
-    // 3) Technology detect (your util)
-    const technology = detectTechnology({ url: fetchedUrl, html, headers });
+    const html = await r.text();
+    const $ = cheerio.load(html);
 
-    // 4) Accurate/repeatable PageSpeed score (median of 3)
-    const pageSpeed = await getPageSpeedScore(fetchedUrl, { runs: 3 });
+    const title = ($("title").first().text() || "").trim();
+
+    const pick = (sel, attr = "content") => ($(sel).attr(attr) || "").trim();
+
+    const description = pick('meta[name="description"]');
+    const canonical = pick('link[rel="canonical"]', "href");
+
+    const ogTitle = pick('meta[property="og:title"]');
+    const ogDescription = pick('meta[property="og:description"]');
+    const ogImage = pick('meta[property="og:image"]');
+
+    const faviconRel =
+      pick('link[rel="icon"]', "href") ||
+      pick('link[rel="shortcut icon"]', "href") ||
+      pick('link[rel="apple-touch-icon"]', "href") ||
+      "";
+
+    const favicon = faviconRel ? new URL(faviconRel, fetchedUrl).toString() : "";
 
     return res.json({
       ok: true,
       fetchedUrl,
       status,
-      meta: { ...meta, favicon: faviconAbs },
-      perf,
-      technology,
-      pageSpeed,
+      meta: {
+        title,
+        description,
+        canonical: canonical ? new URL(canonical, fetchedUrl).toString() : "",
+        ogTitle,
+        ogDescription,
+        ogImage: ogImage ? new URL(ogImage, fetchedUrl).toString() : "",
+        favicon,
+      },
     });
-  } catch (e) {
-    return res.status(500).json({ ok: false, error: e?.message || "Meta scrape failed" });
+  } catch (err) {
+    const msg =
+      err?.name === "AbortError"
+        ? "Request timed out"
+        : err?.message || "Fetch failed";
+
+    return res.status(500).json({ ok: false, error: msg });
   } finally {
-    if (browser) {
-      try { await browser.close(); } catch {}
-    }
+    clearTimeout(timeout);
   }
 });
+
+
 
 
 // router.post("/meta-scrape", enforceAllowedUrl, async (req, res) => {

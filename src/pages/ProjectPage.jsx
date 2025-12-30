@@ -80,51 +80,13 @@ function statusPretty(status) {
   return `${n} ${label}`;
 }
 
-// ✅ one-line status highlight text (no box) + include final host if available
-function deriveStatusLine(status, fetchedUrl) {
+function statusTone(status) {
   const code = Number(status);
-  const finalHost = fetchedUrl ? safeHostname(fetchedUrl) : "";
-  const finalBit = finalHost ? ` Final host: ${finalHost}.` : "";
-
-  if (!Number.isFinite(code)) {
-    return {
-      tone: "neutral",
-      text: "No HTTP status detected yet — run Meta Scrape to confirm your website response.",
-    };
-  }
-
-  if (code >= 200 && code < 300) {
-    return {
-      tone: "ok",
-      text: `Your website is OK — ${statusPretty(code)}.${finalBit}`,
-    };
-  }
-
-  if (code >= 300 && code < 400) {
-    return {
-      tone: "warm",
-      text: `Your website is reachable but redirected — ${statusPretty(code)}.${finalBit}`,
-    };
-  }
-
-  if (code >= 400 && code < 500) {
-    return {
-      tone: "danger",
-      text: `Your website returned ${statusPretty(code)} (client-side issue).${finalBit}`,
-    };
-  }
-
-  if (code >= 500 && code < 600) {
-    return {
-      tone: "danger",
-      text: `Your server returned ${statusPretty(code)} (server-side issue).${finalBit}`,
-    };
-  }
-
-  return {
-    tone: "warm",
-    text: `Your website returned ${statusPretty(code)}.${finalBit}`,
-  };
+  if (!Number.isFinite(code)) return "neutral";
+  if (code >= 200 && code < 300) return "ok";
+  if (code >= 300 && code < 400) return "warm";
+  if (code >= 400 && code < 600) return "danger";
+  return "warm";
 }
 
 const DEFAULT_OPTS = {
@@ -821,8 +783,8 @@ export default function ProjectPage() {
   const score = testResult?.pageSpeed?.score ?? null;
   const httpStatus = testResult?.status ?? null;
 
-  // ✅ status highlight line content (URL-aware)
-  const statusLine = deriveStatusLine(httpStatus, testResult?.fetchedUrl);
+  const httpTone = statusTone(httpStatus);
+  const finalHost = safeHostname(testResult?.fetchedUrl || project.websiteUrl);
 
   return (
     <div className="srp-page">
@@ -848,9 +810,9 @@ export default function ProjectPage() {
           </div>
 
           <div className="srp-header__actions">
-            <Link to={`/p/${project.projectId}/monitors`} className="srp-link srp-link--pill">
+            {/* <Link to={`/p/${project.projectId}/monitors`} className="srp-link srp-link--pill">
               Monitors
-            </Link>
+            </Link> */}
 
             <button
               type="button"
@@ -905,6 +867,16 @@ export default function ProjectPage() {
                 <div className="srp-line">
                   <span className="srp-line__k">Allowed domain</span>
                   <code className="srp-code">{allowedDomain}</code>
+                </div>
+
+                {/* ✅ HTTP status ONLY HERE (upper block) */}
+                <div className="srp-line">
+                  <span className="srp-line__k">HTTP status</span>
+                  <span className={`srp-httpPill srp-httpPill--${httpTone}`}>
+                    <span className={`srp-httpDot srp-httpDot--${httpTone}`} aria-hidden="true" />
+                    <span className="srp-httpText">{statusPretty(httpStatus)}</span>
+                    <span className="srp-httpSub">Final: {finalHost || "—"}</span>
+                  </span>
                 </div>
 
                 <div className="srp-line">
@@ -965,22 +937,14 @@ export default function ProjectPage() {
 
             {testResult ? (
               <>
-                {/* ✅ 2x2 metrics */}
-                <div className="srp-metrics">
+                {/* ✅ metrics WITHOUT HTTP status */}
+                {/* <div className="srp-metrics srp-metrics--3">
                   <div className="srp-metricCard">
                     <div className="srp-metricLabel">Page load time</div>
                     <div className="srp-metricValue">{msPretty(loadMs)}</div>
                     <div className="srp-metricHint">
                       DCL: {msPretty(testResult?.perf?.domContentLoadedMs)} • TTFB:{" "}
                       {msPretty(testResult?.perf?.ttfbMs)}
-                    </div>
-                  </div>
-
-                  <div className="srp-metricCard">
-                    <div className="srp-metricLabel">HTTP status</div>
-                    <div className="srp-metricValue">{statusPretty(httpStatus)}</div>
-                    <div className="srp-metricHint">
-                      Final URL: {safeHostname(testResult?.fetchedUrl || project.websiteUrl)}
                     </div>
                   </div>
 
@@ -998,20 +962,9 @@ export default function ProjectPage() {
                       {msPretty(testResult?.pageSpeed?.fcpMs)}
                     </div>
                   </div>
-                </div>
+                </div> */}
 
-                {/* ✅ ONE-LINE status highlight (no box) */}
-                <div className={`srp-statusLine srp-statusLine--${statusLine.tone}`}>
-                  <span
-                    className={`srp-statusDot srp-statusDot--${statusLine.tone}`}
-                    aria-hidden="true"
-                  />
-                  <span className="srp-statusText" title={statusLine.text}>
-                    {statusLine.text}
-                  </span>
-                </div>
-
-                {/* ✅ JSON output with scroll */}
+                {/* ✅ JSON output with scroll (same) */}
                 <pre className="srp-pre srp-pre--scroll">{JSON.stringify(testResult, null, 2)}</pre>
               </>
             ) : null}
